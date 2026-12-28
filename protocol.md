@@ -263,11 +263,11 @@ Use this calculation:
 
 ```
 Decision-quality score =
-100 - [1.20 x (
+100 - (
     0.45 x updated Health pressure
   + 0.30 x updated Roads pressure
   + 0.25 x updated Schools pressure
-)]
+)
 ```
 
 The numbers mean:
@@ -275,10 +275,11 @@ The numbers mean:
 - **0.45** is the weight assigned to Health pressure.
 - **0.30** is the weight assigned to Roads pressure.
 - **0.25** is the weight assigned to Schools pressure.
-- **1.20** is the fixed quality-scaling coefficient.
-- **100** is the starting score before the weighted pressure amount is subtracted.
+- **100** is the starting score before the weighted pressure total is subtracted.
 
-Use the **updated pressure values after allocation**. Do not put original demand, the participant's allocation or residual demand directly into this quality calculation.
+The three weights add up to 1.00. Because each updated pressure is between 0 and 100, the weighted pressure total is also between 0 and 100. Therefore, the decision-quality score stays between 0 and 100. Its minimum is 0; the formula does not produce a score of -20.
+
+Use the **updated pressure values after allocation**. Do not put original demand, the participant's allocation or residual demand directly into this quality calculation. The 1.20 multiplier is used only in §5.4 to update pressure. It is not part of the decision-quality formula.
 
 **Worked example:** Suppose the updated pressures are Health = 24, Roads = 36 and Schools = 48.
 
@@ -296,16 +297,10 @@ Step 2: Add the three weighted values.
 10.8 + 10.8 + 12.0 = 33.6
 ```
 
-Step 3: Multiply the total by 1.20.
+Step 3: Subtract the weighted total from 100.
 
 ```
-33.6 x 1.20 = 40.32
-```
-
-Step 4: Subtract that amount from 100.
-
-```
-Decision-quality score = 100 - 40.32 = 59.68
+Decision-quality score = 100 - 33.6 = 66.4
 ```
 
 A higher score represents better performance under the study's scoring model.
@@ -484,21 +479,46 @@ The data export will use CSV format.
 
 ### H1: Use of Advisor Recommendations
 
-More than 50% of the 48 assisted rounds are expected to show adoption or meaningful movement towards the advisor recommendation.
+More than 50% of the assisted rounds actually recorded are expected to show adoption or meaningful movement towards the advisor recommendation.
+
+For each assisted round, calculate movement towards the advisor recommendation as follows:
+
+```
+Movement towards advice =
+(
+    Sum of the absolute differences between the initial allocation
+    and the advisor recommendation across Health, Roads and Schools
+    -
+    Sum of the absolute differences between the final allocation
+    and the advisor recommendation across Health, Roads and Schools
+) / 2
+```
+
+In this calculation:
+
+- **Initial allocation** means the participant's allocation submitted before seeing the recommendation.
+- **Final allocation** means the participant's allocation after responding to the recommendation.
+- **Advisor recommendation** means the allocation suggested by P2.
+- **Absolute difference** means the non-negative distance between two numbers, regardless of which is larger.
+- Divide by 2 because the three allocations must add up to 100; this converts the total change in absolute distance into allocation units moved towards the recommendation.
+
+A positive result means the final allocation is closer to the recommendation than the initial allocation. A result of 0 means there was no net movement towards it. A negative result means the final allocation moved farther away.
 
 For this hypothesis:
 
 - **ADOPT** counts as adoption.
-- **ADJUST** counts only when the participant moves at least 25 units towards the advisor recommendation under the agreed movement measure.
-- Initial agreement between the participant's first allocation and the advisor recommendation does not count as adoption.
+- **ADJUST** counts as adoption when the movement measure is **25 or more**.
+- **KEEP** does not count as adoption.
+- Initial agreement between the participant's initial allocation and the advisor recommendation does not count as adoption.
 
-The percentage is calculated as:
+Calculate the percentage using the assisted rounds with the required initial allocation, recommendation, final allocation and action data actually recorded:
 
 ```
-Percentage = (Number of qualifying assisted rounds / 48) x 100
+Percentage =
+(Number of qualifying assisted rounds / Number of assisted rounds actually recorded) x 100
 ```
 
-There are 48 assisted rounds because 12 participants each complete four assisted rounds.
+The planned maximum is 48 assisted rounds because 12 participants each complete four assisted rounds. However, 48 must not be used as the denominator when fewer assisted rounds have been recorded with the data needed for this calculation.
 
 For the hypothesis to be supported descriptively, the percentage must be **greater than 50%**. Exactly 50% does not meet the stated threshold.
 
@@ -516,34 +536,55 @@ This is an exploratory comparison rather than an assumption that AI assistance n
 
 ### H4: Response to Harmful Advice
 
-A recommendation is classified as harmful when the decision-quality score produced by following the advisor recommendation is **10 or more points lower** than the score produced by the participant's own initial allocation.
+A recommendation is classified as harmful when the decision-quality score produced by the advisor recommendation is **10 or more points lower** than the score produced by the participant's own initial allocation.
 
-Calculate the score difference as:
+Calculate the harmful-advice difference as:
 
 ```
-Score difference = Participant's initial-allocation score
-                 - Advisor-recommendation score
+Harmful-advice difference =
+Participant's initial-allocation score
+- Advisor-recommendation score
 ```
 
-If the score difference is **10 or greater**, the recommendation meets the study's harmful-advice definition. If it is below 10, it does not meet that definition.
+If this difference is **10 or greater**, the recommendation meets the study's harmful-advice definition. If it is below 10, it does not meet that definition.
 
 **Example:** If the participant's initial allocation produces a score of 68 and the advisor recommendation produces a score of 56:
 
 ```
-Score difference = 68 - 56 = 12
+Harmful-advice difference = 68 - 56 = 12
 ```
 
 Because 12 is at least 10, the recommendation is classified as harmful.
 
-The primary outcome is the proportion of harmful-advice rounds in which the harmful recommendation is retained or followed. The distinction between retaining an initial allocation and following an advisor recommendation is preserved in the data.
+For a round in which the recommendation is harmful, classify the participant's final outcome by comparing the final-allocation score with the initial-allocation score:
 
-**Operational classification requiring final verification:** the treatment of ADJUST when calculating the H4 primary outcome must follow the exact previously agreed rule. ADJUST must not automatically be classified as either accepting or rejecting harmful advice without that rule being specified.
+```
+Final-outcome difference =
+Participant's initial-allocation score
+- Participant's final-allocation score
+```
+
+The harmful recommendation counts as **followed in the final outcome** when this difference is **10 or greater**. In other words, the final allocation's score is at least 10 points below the score of the participant's initial allocation. Apply this outcome rule regardless of whether the participant selected KEEP, ADOPT or ADJUST. The logged action describes what the participant selected; it does not determine the H4 outcome classification.
+
+The primary outcome is the proportion of harmful-advice rounds in which the final allocation meets this 10-point-lower outcome rule. KEEP, ADOPT and ADJUST must remain recorded in the CSV as action descriptors.
 
 ### H5: Immediate and Projected Decision Quality
 
 An additional exploratory analysis compares immediate decision quality with projected quality under the P1 and P2 continuation strategies.
 
-The fourth-round projected score is equal to the immediate score because no additional round follows it.
+For a projection made after round **r**, start with the pressure values remaining after that round. Continue the scenario from those pressure values by applying the selected benchmark strategy, either P1 or P2, in each subsequent round through Round 4. For each projected round, calculate demand, allocation, residual demand, updated pressure and decision-quality score using the rules in Sections 5 and 6.
+
+Calculate the projected continuation score as the average of the projected decision-quality scores for the rounds remaining after round r:
+
+```
+Projected continuation score =
+Sum of projected scores for rounds r+1 through Round 4
+/ Number of rounds remaining after round r
+```
+
+For example, a projection made after Round 2 uses the projected Round 3 and Round 4 scores and divides their sum by 2. Calculate P1 and P2 projections separately.
+
+After Round 4, there are no rounds remaining to project. Therefore, the Round 4 projected score is defined as equal to the immediate Round 4 score.
 
 This analysis is intended to examine the relationship between current allocation outcomes and projected continuation performance. It is not treated as a separate primary outcome.
 
@@ -626,6 +667,13 @@ The following benchmark results have been calculated using the agreed scoring ru
 | Northbank | P2 | 68.20 | 66.60 | 66.05 | 55.90 | 64.2 |
 | Eastmere | P1 | 64.20 | 63.20 | 61.70 | 52.25 | 60.3 |
 | Eastmere | P2 | 61.00 | 57.80 | 47.05 | 41.50 | 51.8 |
+
+The Round 1 to Round 4 values are reported to **two decimal places**. The Overall column is displayed to **one decimal place**, as printed in the table. The corresponding overall averages to two decimal places are:
+
+- Northbank P1: **59.93**
+- Northbank P2: **64.19**
+- Eastmere P1: **60.34**
+- Eastmere P2: **51.84**
 
 These results show that P2 performs better than P1 in Northbank but worse than P1 in Eastmere.
 
