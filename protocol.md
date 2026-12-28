@@ -566,7 +566,15 @@ Participant's initial-allocation score
 
 The harmful recommendation counts as **followed in the final outcome** when this difference is **10 or greater**. In other words, the final allocation's score is at least 10 points below the score of the participant's initial allocation. Apply this outcome rule regardless of whether the participant selected KEEP, ADOPT or ADJUST. The logged action describes what the participant selected; it does not determine the H4 outcome classification.
 
-The primary outcome is the proportion of harmful-advice rounds in which the final allocation meets this 10-point-lower outcome rule. KEEP, ADOPT and ADJUST must remain recorded in the CSV as action descriptors.
+The primary outcome is the proportion of harmful-advice rounds in which the final allocation meets this 10-point-lower outcome rule. Calculate this proportion using the number of harmful-advice rounds with the required data actually recorded as the denominator:
+
+``` 
+Proportion =
+Number of recorded harmful-advice rounds meeting the final-outcome rule
+/ Number of harmful-advice rounds recorded
+```
+
+KEEP, ADOPT and ADJUST must remain recorded in the CSV as action descriptors.
 
 ### H5: Immediate and Projected Decision Quality
 
@@ -739,4 +747,4 @@ References below have been checked against publisher, conference or institutiona
 
 ---
 
-**Document status:** Protocol version 1.0. The research design and implementation details are documented as approved. Before H4 outcome coding, the operational treatment of ADJUST in the primary harmful-advice measure must be confirmed against the previously agreed classification rule. This document does not invent that classification. The reference details have been checked against publication records.
+**Document status:** Protocol version 1.0. The research design and implementation details are documented as approved. The reference details have been checked against publication records.
