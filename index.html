@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Human-AI Decision-Making Study</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Resource Allocation Task</h1>
+        <p>Allocate resources across Health, Roads and Schools.</p>
+    </header>
+
+    <main>
+        <section id="scenario-section">
+    <h2 id="scenario-name">Select a Scenario</h2>
+
+    <label for="scenario-select">Choose scenario:</label>
+
+    <select id="scenario-select">
+        <option value="Northbank">Northbank</option>
+        <option value="Eastmere">Eastmere</option>
+    </select>
+
+    <button type="button" id="start-scenario">
+        Start Scenario
+    </button>
+
+    <p id="round-number">Round 1 of 4</p>
+</section>
+
+        <section id="conditions-section">
+            <h2>Current Department Pressures</h2>
+
+            <p>Health: <span id="health-pressure">40</span></p>
+            <p>Roads: <span id="roads-pressure">40</span></p>
+            <p>Schools: <span id="schools-pressure">40</span></p>
+        </section>
+
+        <section id="shocks-section">
+           <h2>New Scenario Shocks</h2>
+
+            <p>Health: <span id="health-shock">0</span></p>
+            <p>Roads: <span id="roads-shock">0</span></p>
+            <p>Schools: <span id="schools-shock">0</span></p>
+        </section>
+
+        <section id="allocation-section">
+            <h2>Allocate Your Budget</h2>
+
+            <p>Total available budget: 100 points</p>
+
+            <form id="allocation-form">
+                <label for="health-allocation">Health:</label>
+                <input
+                    type="number"
+                    id="health-allocation"
+                    min="0"
+                    max="100"
+                    step="1"
+                    required
+                >
+
+                <label for="roads-allocation">Roads:</label>
+                <input
+                    type="number"
+                    id="roads-allocation"
+                    min="0"
+                    max="100"
+                    step="1"
+                    required
+                >
+
+                <label for="schools-allocation">Schools:</label>
+                <input
+                    type="number"
+                    id="schools-allocation"
+                    min="0"
+                    max="100"
+                    step="1"
+                    required
+                >
+
+                <p>
+                    Budget allocated:
+                    <span id="budget-total">0</span> / 100
+                </p>
+
+                <button type="submit">Submit Allocation</button>
+            </form>
+        </section>
+
+        <section id="result-section" hidden>
+            <h2>Round Result</h2>
+            <p id="result-message"></p>
+        </section>
+    </main>
+    <footer>
+    <p>Human-AI Decision-Making Study</p>
+    <p>Research simulation prototype</p>
+</footer>
+
+    <script src="scenario.js"></script>
+</body>
+</html>

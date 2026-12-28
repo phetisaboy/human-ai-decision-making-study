@@ -1,0 +1,327 @@
+
+/* =================================
+   1. GLOBAL STYLES
+================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+    line-height: 1.6;
+}
+
+/* =================================
+   2. PAGE HEADER
+================================= */
+
+header {
+    background: #14213d;
+    color: #ffffff;
+    padding: 30px 24px;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+header p {
+    margin: 8px 0 0;
+    color: #cbd5e1;
+    font-size: 14px;
+}
+
+/* =================================
+   3. MAIN CONTENT
+================================= */
+
+main {
+    width: min(100% - 32px, 1000px);
+    margin: 32px auto;
+}
+
+/* =================================
+   4. CONTENT SECTIONS
+================================= */
+
+section {
+    background: #ffffff;
+    padding: 24px;
+    margin-bottom: 22px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+}
+
+section h2 {
+    margin-top: 0;
+    margin-bottom: 16px;
+    color: #14213d;
+    font-size: 20px;
+}
+
+/* =================================
+   5. FORM ELEMENTS
+================================= */
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+select,
+input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #1e293b;
+    font-size: 15px;
+}
+
+select:focus,
+input:focus {
+    outline: 2px solid #93c5fd;
+    border-color: #2563eb;
+}
+
+/* =================================
+   6. BUTTONS
+================================= */
+
+button {
+    margin-top: 16px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 7px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+button:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+}
+
+/* =================================
+   7. RESULTS
+================================= */
+
+#result-section {
+    border-left: 5px solid #2563eb;
+}
+
+#result-message {
+    font-weight: 600;
+    color: #334155;
+}
+
+/* =================================
+   8. RESPONSIVE DESIGN
+================================= */
+
+@media (max-width: 600px) {
+    header {
+        padding: 24px 16px;
+    }
+
+    header h1 {
+        font-size: 23px;
+    }
+
+    main {
+        width: calc(100% - 24px);
+        margin: 20px auto;
+    }
+
+    section {
+        padding: 18px;
+    }
+}
+
+
+/* =================================
+   9. PRESSURE AND SHOCK PANELS
+================================= */
+
+#conditions-section,
+#shocks-section {
+    background: #ffffff;
+}
+
+#conditions-section p,
+#shocks-section p {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 15px;
+    margin: 10px 0;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+/* =================================
+   10. ALLOCATION INPUTS
+================================= */
+
+#allocation-section input {
+    margin-bottom: 16px;
+    max-width: 220px;
+}
+
+#budget-total {
+    color: #2563eb;
+    font-weight: 700;
+    font-size: 20px;
+}
+
+
+/* =================================
+   11. ALLOCATION PANEL
+================================= */
+
+#allocation-section > p {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 24px;
+}
+
+#allocation-form label {
+    margin-top: 18px;
+    color: #334155;
+}
+
+#allocation-form input {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    padding: 14px;
+    background: #f8fafc;
+    font-size: 16px;
+}
+
+#allocation-form input:hover {
+    border-color: #94a3b8;
+}
+
+#allocation-form p {
+    margin-top: 24px;
+    padding: 16px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+#allocation-form button {
+    width: 100%;
+    margin-top: 10px;
+    padding: 14px;
+    font-size: 16px;
+}
+
+
+/* =================================
+   12. DEPARTMENT PRESSURE INDICATORS
+================================= */
+
+#conditions-section p {
+    position: relative;
+    font-weight: 600;
+    color: #334155;
+    min-height: 48px;
+}
+
+#conditions-section span {
+    display: inline-block;
+    min-width: 36px;
+    padding: 4px 9px;
+    text-align: center;
+    background: #dbeafe;
+    color: #1d4ed8;
+    border-radius: 6px;
+    font-weight: 700;
+}
+
+/* =================================
+   13. SCENARIO SHOCK INDICATORS
+================================= */
+
+#shocks-section p {
+    font-weight: 600;
+    color: #334155;
+}
+
+#shocks-section span {
+    display: inline-block;
+    min-width: 36px;
+    padding: 4px 9px;
+    text-align: center;
+    background: #fef3c7;
+    color: #92400e;
+    border-radius: 6px;
+    font-weight: 700;
+}
+
+
+/* =================================
+   14. SCENARIO NAVIGATION
+================================= */
+
+#scenario-section {
+    border-top: 4px solid #2563eb;
+}
+
+#scenario-name {
+    font-size: 23px;
+}
+
+#scenario-select {
+    max-width: 100%;
+    margin-bottom: 8px;
+}
+
+#round-number {
+    margin-top: 20px;
+    padding: 12px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-radius: 8px;
+    font-weight: 700;
+    text-align: center;
+}
+
+
+/* =================================
+   15. PAGE FOOTER
+================================= */
+
+footer {
+    padding: 24px 16px;
+    margin-top: 40px;
+    background: #14213d;
+    color: #cbd5e1;
+    text-align: center;
+    font-size: 13px;
+}
+
+footer p {
+    margin: 4px 0;
+}
