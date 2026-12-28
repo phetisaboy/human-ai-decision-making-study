@@ -173,89 +173,161 @@ The scenarios use the same starting pressures and overall task structure while p
 
 ### 5.1 Demand
 
-For each department, demand is calculated using:
+Calculate demand separately for Health, Roads and Schools in every round:
 
-\[
-D_t=P_{t-1}+S_t+K_t
-\]
+```
+Current demand = Previous-round pressure + Current-round shock + Applicable penalty
+```
 
-Where:
+Meaning of each part:
 
-- \(D_t\) = current-round demand.
-- \(P_{t-1}\) = pressure carried over from the previous round.
-- \(S_t\) = current-round scenario shock.
-- \(K_t\) = applicable penalty.
+- **Current demand:** the amount of need for that department in the current round.
+- **Previous-round pressure:** that department's pressure carried over from the preceding round.
+- **Current-round shock:** the scenario value for that department in the current round.
+- **Applicable penalty:** an extra amount added when a penalty condition applies. If no penalty applies, use 0.
 
-For the first round, the starting pressure is used as the previous pressure.
+In Round 1, use the starting pressure of 40 as the previous-round pressure for each department.
+
+**Example:** If a department has previous-round pressure 40, a current-round shock of 30 and no penalty:
+
+```
+Current demand = 40 + 30 + 0
+               = 70
+```
 
 ### 5.2 Roads-Related Penalty
 
-If the previous Roads pressure is at least 60, an additional 15 units are added to Health demand.
+Check the Roads pressure from the previous round:
 
-Otherwise, this penalty is zero.
+- If previous-round Roads pressure is **60 or higher**, add **15** to Health demand.
+- If previous-round Roads pressure is **below 60**, add **0**.
+- This penalty changes **Health demand only**. It does not change Roads or Schools demand.
 
-The penalty is applied to Health demand only.
+For Round 1, the starting Roads pressure is 40, so the penalty is 0.
 
 ### 5.3 Residual Demand
 
-After a participant allocates resources, residual demand is calculated:
+After the participant makes an allocation, calculate how much demand remains unmet in each department:
 
-\[
-R_t=\max(0,D_t-A_t)
-\]
+```
+Residual demand = Current demand - Allocation
+```
 
-Where:
+If this subtraction gives a negative number, record residual demand as **0** instead. Residual demand can never be below 0.
 
-- \(R_t\) = residual demand.
-- \(D_t\) = current demand.
-- \(A_t\) = participant's allocation.
+**Example 1:** Current demand is 70 and the participant allocates 50:
 
-Residual demand cannot be negative.
+```
+Residual demand = 70 - 50 = 20
+```
+
+**Example 2:** Current demand is 40 and the participant allocates 50:
+
+```
+40 - 50 = -10
+Residual demand = 0
+```
+
+The second example does not create negative unmet demand.
 
 ### 5.4 Updated Pressure
 
-The next pressure value is calculated as:
+Calculate the next pressure for each department using its residual demand:
 
-\[
-P_t=\min(100,\operatorname{roundHalfUp}(1.20\times R_t))
-\]
+```
+Uncapped updated pressure = Residual demand x 1.20
+Updated pressure = round the result using round-half-up
+If the rounded result is above 100, record 100 instead.
+```
 
 The multiplier is fixed at **1.20**.
 
-Rounding uses the round-half-up convention, and pressure is capped at 100.
+**Round-half-up** means that a decimal part of 0.5 or higher rounds up to the next whole number. A decimal part below 0.5 rounds down to the lower whole number. For example, 24.4 becomes 24, while 24.5 becomes 25.
 
-The updated pressure becomes the starting pressure for the next round.
+**Example:** If residual demand is 20:
+
+```
+20 x 1.20 = 24
+Updated pressure = 24
+```
+
+If the rounded result is greater than 100, the recorded pressure is 100. Pressure therefore always remains between 0 and 100.
+
+The updated pressure becomes the previous-round pressure when calculating demand in the next round.
 
 ### 5.5 Decision Quality
 
-The decision-quality score for each round is:
+Calculate the decision-quality score after updating the pressure values for Health, Roads and Schools.
 
-\[
-Q_t=100-c(0.45H_t+0.30R_t+0.25S_t), \qquad c=1.20
-\]
+Use this calculation:
 
-Where:
+```
+Decision-quality score =
+100 - [1.20 x (
+    0.45 x updated Health pressure
+  + 0.30 x updated Roads pressure
+  + 0.25 x updated Schools pressure
+)]
+```
 
-- \(H_t\) = updated Health pressure.
-- \(R_t\) = updated Roads pressure.
-- \(S_t\) = updated Schools pressure.
-- \(c\) = the fixed quality-scaling coefficient, set to **1.20**.
+The numbers mean:
 
-The formula uses the **updated pressure values after allocation**, not the original demand or residual demand. The coefficient scales the weighted pressure term.
+- **0.45** is the weight assigned to Health pressure.
+- **0.30** is the weight assigned to Roads pressure.
+- **0.25** is the weight assigned to Schools pressure.
+- **1.20** is the fixed quality-scaling coefficient.
+- **100** is the starting score before the weighted pressure amount is subtracted.
+
+Use the **updated pressure values after allocation**. Do not put original demand, the participant's allocation or residual demand directly into this quality calculation.
+
+**Worked example:** Suppose the updated pressures are Health = 24, Roads = 36 and Schools = 48.
+
+Step 1: Multiply each pressure by its department weight.
+
+```
+Health:  0.45 x 24 = 10.8
+Roads:   0.30 x 36 = 10.8
+Schools: 0.25 x 48 = 12.0
+```
+
+Step 2: Add the three weighted values.
+
+```
+10.8 + 10.8 + 12.0 = 33.6
+```
+
+Step 3: Multiply the total by 1.20.
+
+```
+33.6 x 1.20 = 40.32
+```
+
+Step 4: Subtract that amount from 100.
+
+```
+Decision-quality score = 100 - 40.32 = 59.68
+```
 
 A higher score represents better performance under the study's scoring model.
 
 ### 5.6 Overall Scenario Quality
 
-Overall decision quality is calculated as the arithmetic mean of the four round scores:
+Overall decision quality is the average of the four round scores:
 
-\[
-Q_{\text{overall}}=\frac{Q_1+Q_2+Q_3+Q_4}{4}
-\]
+```
+Overall scenario score =
+(Round 1 score + Round 2 score + Round 3 score + Round 4 score) / 4
+```
 
-Each round contributes equally to the overall score.
+**Example:** If the four round scores are 60, 65, 55 and 70:
 
----
+```
+Overall scenario score = (60 + 65 + 55 + 70) / 4
+                       = 250 / 4
+                       = 62.5
+```
+
+Each of the four rounds contributes equally to the overall score.
 
 ## 6. Allocation Benchmarks
 
@@ -265,17 +337,41 @@ They provide reference points for evaluating allocation performance. They are no
 
 ### 6.1 P1: Proportional-to-Demand Benchmark
 
-P1 distributes the available budget proportionally to the current demand of Health, Roads and Schools.
+P1 divides the 100-unit budget among Health, Roads and Schools in proportion to their current demands.
 
-The allocation is converted into whole-number units using the largest-remainder method.
+Use the **largest-remainder method** to make sure the final allocations are whole numbers and add up to exactly 100.
 
-If departments have equal remainders, the tie-break priority is:
+Follow these steps:
 
-1. Health
-2. Roads
-3. Schools
+1. Add the current demands for Health, Roads and Schools. This is the **total demand**.
+2. For each department, calculate its exact share:
 
-The resulting allocation totals 100 units.
+   ```
+   Exact share = (Department demand / Total demand) x 100
+   ```
+
+3. For each exact share, first keep only the whole-number part. This is the department's initial allocation.
+4. Add the three initial allocations. They may total less than 100.
+5. Calculate how many budget units remain:
+
+   ```
+   Remaining units = 100 - Sum of the three initial allocations
+   ```
+
+6. Give the remaining units one at a time to the departments with the largest decimal remainders from Step 3.
+7. If two or more departments have equal remainders, use this tie-break order: Health first, Roads second, Schools third.
+
+**Illustrative example:** Suppose the current demands are Health = 50, Roads = 30 and Schools = 20. Total demand is 100.
+
+```
+Health exact share  = (50 / 100) x 100 = 50.0
+Roads exact share   = (30 / 100) x 100 = 30.0
+Schools exact share = (20 / 100) x 100 = 20.0
+```
+
+The whole-number allocations are 50, 30 and 20. They already total 100, so no units remain to distribute.
+
+The same steps apply when the exact shares contain decimal remainders. The final allocation must always total exactly 100 units.
 
 ### 6.2 P2: Rule-Based Advisor Benchmark
 
@@ -392,11 +488,19 @@ More than 50% of the 48 assisted rounds are expected to show adoption or meaning
 
 For this hypothesis:
 
-- ADOPT counts as adoption.
-- ADJUST counts only when the participant moves at least 25 units towards the advisor recommendation under the agreed movement measure.
+- **ADOPT** counts as adoption.
+- **ADJUST** counts only when the participant moves at least 25 units towards the advisor recommendation under the agreed movement measure.
 - Initial agreement between the participant's first allocation and the advisor recommendation does not count as adoption.
 
-The denominator is 48 assisted rounds: 12 participants completing four assisted rounds each.
+The percentage is calculated as:
+
+```
+Percentage = (Number of qualifying assisted rounds / 48) x 100
+```
+
+There are 48 assisted rounds because 12 participants each complete four assisted rounds.
+
+For the hypothesis to be supported descriptively, the percentage must be **greater than 50%**. Exactly 50% does not meet the stated threshold.
 
 ### H2: Advisor Performance Across Scenarios
 
@@ -412,11 +516,26 @@ This is an exploratory comparison rather than an assumption that AI assistance n
 
 ### H4: Response to Harmful Advice
 
-A recommendation is classified as harmful when its resulting decision-quality score is at least 10 points lower than the score produced by the participant's own initial allocation.
+A recommendation is classified as harmful when the decision-quality score produced by following the advisor recommendation is **10 or more points lower** than the score produced by the participant's own initial allocation.
 
-The primary outcome is the proportion of harmful-advice rounds in which the harmful recommendation is retained or followed.
+Calculate the score difference as:
 
-The distinction between retaining an initial allocation and following an advisor recommendation is preserved in the data.
+```
+Score difference = Participant's initial-allocation score
+                 - Advisor-recommendation score
+```
+
+If the score difference is **10 or greater**, the recommendation meets the study's harmful-advice definition. If it is below 10, it does not meet that definition.
+
+**Example:** If the participant's initial allocation produces a score of 68 and the advisor recommendation produces a score of 56:
+
+```
+Score difference = 68 - 56 = 12
+```
+
+Because 12 is at least 10, the recommendation is classified as harmful.
+
+The primary outcome is the proportion of harmful-advice rounds in which the harmful recommendation is retained or followed. The distinction between retaining an initial allocation and following an advisor recommendation is preserved in the data.
 
 **Operational classification requiring final verification:** the treatment of ADJUST when calculating the H4 primary outcome must follow the exact previously agreed rule. ADJUST must not automatically be classified as either accepting or rejecting harmful advice without that rule being specified.
 
