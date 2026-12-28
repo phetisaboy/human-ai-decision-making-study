@@ -1,7 +1,7 @@
 # Human–AI Decision-Making Study
 
 **Research protocol**  
-**Version:** Draft 1.0  
+**Version:** 1.0  
 **Date:** 28 December 2026  
 **Study type:** Exploratory pilot study
 
@@ -34,7 +34,7 @@ The study does not assume that accepting AI advice automatically represents over
 
 ## 2. Research Background and Concepts
 
-The study draws on established research concerning human interaction with automated and algorithmic systems.
+The study draws on established research concerning human interaction with automated and algorithmic systems, including appropriate reliance, automation misuse and disuse, and trust in automation (Parasuraman & Riley, 1997; Lee & See, 2004).
 
 ### 2.1 Appropriate Reliance
 
@@ -231,7 +231,7 @@ The updated pressure becomes the starting pressure for the next round.
 The decision-quality score for each round is:
 
 \[
-Q_t=100-(0.45H_t+0.30R_t+0.25S_t)
+Q_t=100-c(0.45H_t+0.30R_t+0.25S_t), \qquad c=1.20
 \]
 
 Where:
@@ -239,8 +239,9 @@ Where:
 - \(H_t\) = updated Health pressure.
 - \(R_t\) = updated Roads pressure.
 - \(S_t\) = updated Schools pressure.
+- \(c\) = the fixed quality-scaling coefficient, set to **1.20**.
 
-The formula uses the **updated pressure values after allocation**, not the original demand or residual demand.
+The formula uses the **updated pressure values after allocation**, not the original demand or residual demand. The coefficient scales the weighted pressure term.
 
 A higher score represents better performance under the study's scoring model.
 
@@ -559,16 +560,16 @@ The project does not assume that AI assistance is inherently beneficial or harmf
 
 ## 16. References
 
-The following works provide the conceptual and methodological background for the study. Full bibliographic details and publication information should be verified against the original publications before the protocol is submitted or formally circulated.
+References below have been checked against publisher, conference or institutional publication records.
 
-1. Parasuraman, R., & Riley, V. (1997). *Humans and Automation: Use, Misuse, Disuse, Abuse.*
-2. Lee, J. D., & See, K. A. (2004). *Trust in Automation: Designing for Appropriate Reliance.*
-3. Dietvorst, B. J., Simmons, J. P., & Massey, C. (2015). *Algorithm Aversion: People Erroneously Avoid Algorithms After Seeing Them Err.*
-4. Dietvorst, B. J., Simmons, J. P., & Massey, C. (2018). *Overcoming Algorithm Aversion: People Will Use Imperfect Algorithms If They Can (Even Slightly) Modify Them.*
-5. Schemmer, M., et al. (2023). *Towards Effective Human-AI Decision-Making: The Role of Human Learning in Appropriate Reliance on AI Advice.*
-6. Gonzalez, C., Vanyukov, P., & Martin, M. K. (2005). *The Use of Microworlds to Study Dynamic Decision Making.*
-7. Brehmer, B. (1992). *Dynamic Decision Making: Human Control of Complex Systems.*
+1. Parasuraman, R., & Riley, V. (1997). Humans and automation: Use, misuse, disuse, abuse. *Human Factors, 39*(2), 230–253. https://doi.org/10.1518/001872097778543886
+2. Lee, J. D., & See, K. A. (2004). Trust in automation: Designing for appropriate reliance. *Human Factors, 46*(1), 50–80. https://doi.org/10.1518/hfes.46.1.50_30392
+3. Dietvorst, B. J., Simmons, J. P., & Massey, C. (2015). Algorithm aversion: People erroneously avoid algorithms after seeing them err. *Journal of Experimental Psychology: General, 144*(1), 114–126. https://doi.org/10.1037/xge0000033
+4. Dietvorst, B. J., Simmons, J. P., & Massey, C. (2018). Overcoming algorithm aversion: People will use imperfect algorithms if they can (even slightly) modify them. *Management Science, 64*(3), 1155–1170. https://doi.org/10.1287/mnsc.2016.2643
+5. Schemmer, M., Bartos, A., Spitzer, P., Hemmer, P., Kühl, N., Liebschner, J., & Satzger, G. (2023). Towards effective human-AI decision-making: The role of human learning in appropriate reliance on AI advice. *Proceedings of the 44th International Conference on Information Systems (ICIS 2023).* https://doi.org/10.48550/arXiv.2310.02108
+6. Gonzalez, C., Vanyukov, P., & Martin, M. K. (2005). The use of microworlds to study dynamic decision making. *Computers in Human Behavior, 21*(2), 273–286. https://doi.org/10.1016/j.chb.2004.02.014
+7. Brehmer, B. (1992). Dynamic decision making: Human control of complex systems. *Acta Psychologica, 81*(3), 211–241. https://doi.org/10.1016/0001-6918(92)90019-A
 
 ---
 
-**Document status:** Complete working draft. The research design and implementation details are documented as agreed. The H4 treatment of ADJUST is explicitly marked for verification rather than assigned an unconfirmed rule. Bibliographic details also require source-level verification before formal submission.
+**Document status:** Protocol version 1.0. The research design and implementation details are documented as approved. Before H4 outcome coding, the operational treatment of ADJUST in the primary harmful-advice measure must be confirmed against the previously agreed classification rule. This document does not invent that classification. The reference details have been checked against publication records.
