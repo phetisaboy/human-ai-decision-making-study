@@ -297,9 +297,15 @@ window.ScenarioEngine = {
 };
 
 
+
 // ==========================================
-// 12. BASIC INTERFACE CONNECTION
+// 12. ASSISTED / UNAIDED INTERFACE CONNECTION
 // ==========================================
+
+// DEVELOPMENT TEST SETTING ONLY.
+// "assisted" displays the advisor.
+// "unaided" runs without the advisor.
+const STUDY_CONDITION = "assisted";
 
 document.addEventListener("DOMContentLoaded", function () {
     const scenarioSelect = document.getElementById("scenario-select");
@@ -314,9 +320,168 @@ document.addEventListener("DOMContentLoaded", function () {
     const resultSection = document.getElementById("result-section");
     const resultMessage = document.getElementById("result-message");
 
-    let currentState = null;
+    const advisorSection = document.getElementById("advisor-section");
+    const advisorHealth = document.getElementById("advisor-health");
+    const advisorRoads = document.getElementById("advisor-roads");
+    const advisorSchools = document.getElementById("advisor-schools");
 
-    // Update the displayed budget total.
+    const keepButton = document.getElementById("keep-advice");
+    const adoptButton = document.getElementById("adopt-advice");
+    const adjustButton = document.getElementById("adjust-advice");
+
+    let currentState = null;
+    let currentRecommendation = null;
+    let initialAllocation = null;
+    let decisionChoice = null;
+    let awaitingAdjustment = false;
+
+    // ==========================================
+    // RESEARCH DATA LOGGING
+    // Local development records only.
+    // ==========================================
+
+    const STORAGE_KEY = "decisionStudyTestRecords";
+
+    const sessionId =
+        "TEST-" + Date.now().toString(36).toUpperCase();
+
+    function getSavedRecords() {
+        try {
+            return JSON.parse(
+                localStorage.getItem(STORAGE_KEY) || "[]"
+            );
+        } catch (error) {
+            console.error("Could not read saved records:", error);
+            return [];
+        }
+    }
+
+    function saveRoundRecord(result) {
+        const records = getSavedRecords();
+
+        const record = {
+            sessionId: sessionId,
+            timestamp: new Date().toISOString(),
+            condition: STUDY_CONDITION,
+            scenario: result.scenarioName,
+            round: result.roundNumber,
+
+            initialHealth: result.initialAllocation.Health,
+            initialRoads: result.initialAllocation.Roads,
+            initialSchools: result.initialAllocation.Schools,
+
+            advisorHealth: result.advisorRecommendation
+                ? result.advisorRecommendation.Health : "",
+            advisorRoads: result.advisorRecommendation
+                ? result.advisorRecommendation.Roads : "",
+            advisorSchools: result.advisorRecommendation
+                ? result.advisorRecommendation.Schools : "",
+
+            finalHealth: result.finalAllocation.Health,
+            finalRoads: result.finalAllocation.Roads,
+            finalSchools: result.finalAllocation.Schools,
+
+            decision: result.decisionChoice,
+            decisionQuality: result.decisionQuality,
+
+            pressureHealth: result.updatedPressures.Health,
+            pressureRoads: result.updatedPressures.Roads,
+            pressureSchools: result.updatedPressures.Schools
+        };
+
+        records.push(record);
+
+        try {
+            localStorage.setItem(
+                STORAGE_KEY,
+                JSON.stringify(records)
+            );
+            console.log("Research test record saved:", record);
+        } catch (error) {
+            console.error("Could not save test record:", error);
+            resultMessage.textContent =
+                "Round completed, but the record could not be saved.";
+        }
+    }
+
+    function exportRecords() {
+        const records = getSavedRecords();
+
+        if (records.length === 0) {
+            alert("There are no saved test records to export.");
+            return;
+        }
+
+        const headers = Object.keys(records[0]);
+
+        function escapeCSV(value) {
+            const text = String(value ?? "");
+            return '"' + text.replace(/"/g, '""') + '"';
+        }
+
+        const csv = [
+            headers.join(","),
+            ...records.map(record =>
+                headers.map(header =>
+                    escapeCSV(record[header])
+                ).join(",")
+            )
+        ].join("\r\n");
+
+        const blob = new Blob(
+            [csv],
+            { type: "text/csv;charset=utf-8;" }
+        );
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "decision-study-test-records.csv";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        URL.revokeObjectURL(url);
+    }
+
+    // Add the export button to the page.
+    const exportButton = document.createElement("button");
+    exportButton.textContent = "Download CSV";
+    exportButton.type = "button";
+    exportButton.addEventListener("click", exportRecords);
+
+    const exportSection = document.createElement("section");
+    exportSection.id = "research-export-section";
+
+    const exportHeading = document.createElement("h2");
+    exportHeading.textContent = "Research Test Records";
+
+    const exportDescription = document.createElement("p");
+    exportDescription.textContent =
+        "Download locally saved development records as a CSV file.";
+
+    exportSection.appendChild(exportHeading);
+    exportSection.appendChild(exportDescription);
+    exportSection.appendChild(exportButton);
+
+    resultSection.parentNode.appendChild(exportSection);
+
+    function getAllocation() {
+        return {
+            Health: Number(healthInput.value),
+            Roads: Number(roadsInput.value),
+            Schools: Number(schoolsInput.value)
+        };
+    }
+
+    function setAllocation(allocation) {
+        healthInput.value = allocation.Health;
+        roadsInput.value = allocation.Roads;
+        schoolsInput.value = allocation.Schools;
+        updateBudgetTotal();
+    }
+
     function updateBudgetTotal() {
         const total =
             Number(healthInput.value || 0) +
@@ -326,7 +491,6 @@ document.addEventListener("DOMContentLoaded", function () {
         budgetTotal.textContent = total;
     }
 
-    // Display current pressures.
     function displayPressures(pressures) {
         document.getElementById("health-pressure").textContent =
             pressures.Health;
@@ -338,7 +502,6 @@ document.addEventListener("DOMContentLoaded", function () {
             pressures.Schools;
     }
 
-    // Display the current round's scenario shocks.
     function displayShocks(shocks) {
         document.getElementById("health-shock").textContent =
             shocks.Health;
@@ -350,67 +513,50 @@ document.addEventListener("DOMContentLoaded", function () {
             shocks.Schools;
     }
 
-    // Start a selected scenario.
-    startButton.addEventListener("click", function () {
-        const selectedScenario = scenarioSelect.value;
+    function resetRoundInterface() {
+        initialAllocation = null;
+        currentRecommendation = null;
+        decisionChoice = null;
+        awaitingAdjustment = false;
 
-        currentState = createScenarioState(selectedScenario);
-
-        document.getElementById("scenario-name").textContent =
-            selectedScenario;
-
-        document.getElementById("round-number").textContent =
-            "Round 1 of 4";
-
-        displayPressures(STARTING_PRESSURES);
-
-        displayShocks(SCENARIOS[selectedScenario][0]);
-
+        advisorSection.hidden = true;
+        allocationForm.hidden = false;
         allocationForm.reset();
         updateBudgetTotal();
 
-        resultSection.hidden = true;
-        allocationForm.hidden = false;
-    });
+        document.getElementById("allocation-submit").textContent =
+            "Submit Allocation";
+    }
 
-    // Update the budget whenever an allocation changes.
-    allocationForm.addEventListener("input", updateBudgetTotal);
-
-    // Submit an allocation and advance the scenario.
-    allocationForm.addEventListener("submit", function (event) {
-        event.preventDefault();
-
-        if (!currentState) {
-            resultMessage.textContent =
-                "Please start a scenario first.";
-
-            resultSection.hidden = false;
-            return;
-        }
-
-        const allocation = {
-            Health: Number(healthInput.value),
-            Roads: Number(roadsInput.value),
-            Schools: Number(schoolsInput.value)
-        };
-
+    function completeRound(allocation, choice) {
         try {
             const result = advanceScenarioRound(
                 currentState,
                 allocation
             );
 
+            result.decisionChoice = choice;
+            result.initialAllocation = initialAllocation;
+            result.finalAllocation = allocation;
+            result.advisorRecommendation = currentRecommendation;
+result.initialAllocation =
+    initialAllocation || { ...allocation };
+
+saveRoundRecord(result);
             resultMessage.textContent =
-                "Round " + result.roundNumber + " completed. " +
-                "Decision quality: " + result.decisionQuality +
+                "Round " + result.roundNumber +
+                " completed. Decision quality: " +
+                result.decisionQuality +
                 ". Updated pressures: Health " +
                 result.updatedPressures.Health +
-                ", Roads " + result.updatedPressures.Roads +
-                ", Schools " + result.updatedPressures.Schools + ".";
+                ", Roads " +
+                result.updatedPressures.Roads +
+                ", Schools " +
+                result.updatedPressures.Schools + ".";
 
             displayPressures(result.updatedPressures);
-
             resultSection.hidden = false;
+            advisorSection.hidden = true;
 
             if (currentState.completed) {
                 const overallQuality =
@@ -433,7 +579,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
-            // Prepare the next round.
             document.getElementById("round-number").textContent =
                 "Round " + (currentState.roundIndex + 1) + " of 4";
 
@@ -441,8 +586,31 @@ document.addEventListener("DOMContentLoaded", function () {
                 SCENARIOS[currentState.scenarioName][currentState.roundIndex]
             );
 
-            allocationForm.reset();
-            updateBudgetTotal();
+            resetRoundInterface();
+
+        } catch (error) {
+            resultMessage.textContent = error.message;
+            resultSection.hidden = false;
+        }
+    }
+
+    startButton.addEventListener("click", function () {
+        const selectedScenario = scenarioSelect.value;
+
+        try {
+            currentState = createScenarioState(selectedScenario);
+
+            document.getElementById("scenario-name").textContent =
+                selectedScenario;
+
+            document.getElementById("round-number").textContent =
+                "Round 1 of 4";
+
+            displayPressures(STARTING_PRESSURES);
+            displayShocks(SCENARIOS[selectedScenario][0]);
+
+            resultSection.hidden = true;
+            resetRoundInterface();
 
         } catch (error) {
             resultMessage.textContent = error.message;
@@ -450,4 +618,98 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
+    allocationForm.addEventListener("input", updateBudgetTotal);
+
+    allocationForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        if (!currentState) {
+            resultMessage.textContent =
+                "Please start a scenario first.";
+            resultSection.hidden = false;
+            return;
+        }
+
+        const allocation = getAllocation();
+
+        try {
+            const validation = validateAllocation(allocation);
+
+            if (validation !== true) {
+                resultMessage.textContent =
+                    typeof validation === "string"
+                        ? validation
+                        : "Please enter a valid allocation totalling 100.";
+                resultSection.hidden = false;
+                return;
+            }
+
+            resultSection.hidden = true;
+
+            if (STUDY_CONDITION === "unaided") {
+                completeRound(allocation, "UNAIDED");
+                return;
+            }
+
+            if (!initialAllocation) {
+                initialAllocation = { ...allocation };
+
+                const shocks =
+                    SCENARIOS[currentState.scenarioName][currentState.roundIndex];
+
+                currentRecommendation =
+                    AdvisorEngine.getRecommendation(shocks);
+
+                advisorHealth.textContent =
+                    currentRecommendation.Health;
+
+                advisorRoads.textContent =
+                    currentRecommendation.Roads;
+
+                advisorSchools.textContent =
+                    currentRecommendation.Schools;
+
+                advisorSection.hidden = false;
+                allocationForm.hidden = true;
+                return;
+            }
+
+            if (awaitingAdjustment) {
+                completeRound(allocation, "ADJUST");
+            }
+
+        } catch (error) {
+            resultMessage.textContent = error.message;
+            resultSection.hidden = false;
+        }
+    });
+
+    keepButton.addEventListener("click", function () {
+        if (!initialAllocation || !currentRecommendation) return;
+
+        decisionChoice = "KEEP";
+        completeRound(initialAllocation, decisionChoice);
+    });
+
+    adoptButton.addEventListener("click", function () {
+        if (!currentRecommendation) return;
+
+        decisionChoice = "ADOPT";
+        completeRound(currentRecommendation, decisionChoice);
+    });
+
+    adjustButton.addEventListener("click", function () {
+        if (!initialAllocation || !currentRecommendation) return;
+
+        decisionChoice = "ADJUST";
+        awaitingAdjustment = true;
+
+        setAllocation(initialAllocation);
+
+        advisorSection.hidden = true;
+        allocationForm.hidden = false;
+
+        document.getElementById("allocation-submit").textContent =
+            "Submit Adjusted Allocation";
+    });
 });

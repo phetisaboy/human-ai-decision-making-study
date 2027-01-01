@@ -15,21 +15,21 @@
 
     <main>
         <section id="scenario-section">
-    <h2 id="scenario-name">Select a Scenario</h2>
+            <h2 id="scenario-name">Select a Scenario</h2>
 
-    <label for="scenario-select">Choose scenario:</label>
+            <label for="scenario-select">Choose scenario:</label>
 
-    <select id="scenario-select">
-        <option value="Northbank">Northbank</option>
-        <option value="Eastmere">Eastmere</option>
-    </select>
+            <select id="scenario-select">
+                <option value="Northbank">Northbank</option>
+                <option value="Eastmere">Eastmere</option>
+            </select>
 
-    <button type="button" id="start-scenario">
-        Start Scenario
-    </button>
+            <button type="button" id="start-scenario">
+                Start Scenario
+            </button>
 
-    <p id="round-number">Round 1 of 4</p>
-</section>
+            <p id="round-number">Round 1 of 4</p>
+        </section>
 
         <section id="conditions-section">
             <h2>Current Department Pressures</h2>
@@ -40,7 +40,7 @@
         </section>
 
         <section id="shocks-section">
-           <h2>New Scenario Shocks</h2>
+            <h2>New Scenario Shocks</h2>
 
             <p>Health: <span id="health-shock">0</span></p>
             <p>Roads: <span id="roads-shock">0</span></p>
@@ -88,8 +88,34 @@
                     <span id="budget-total">0</span> / 100
                 </p>
 
-                <button type="submit">Submit Allocation</button>
+                <button type="submit" id="allocation-submit">
+                    Submit Allocation
+                </button>
             </form>
+        </section>
+
+        <section id="advisor-section" hidden>
+            <h2>AI Advisor Recommendation</h2>
+
+            <p>The advisor recommends the following allocation:</p>
+
+            <p>Health: <span id="advisor-health">0</span></p>
+            <p>Roads: <span id="advisor-roads">0</span></p>
+            <p>Schools: <span id="advisor-schools">0</span></p>
+
+            <p>Choose how you want to proceed:</p>
+
+            <button type="button" id="keep-advice">
+                KEEP My Initial Allocation
+            </button>
+
+            <button type="button" id="adopt-advice">
+                ADOPT AI Recommendation
+            </button>
+
+            <button type="button" id="adjust-advice">
+                ADJUST My Allocation
+            </button>
         </section>
 
         <section id="result-section" hidden>
@@ -97,11 +123,13 @@
             <p id="result-message"></p>
         </section>
     </main>
-    <footer>
-    <p>Human-AI Decision-Making Study</p>
-    <p>Research simulation prototype</p>
-</footer>
 
+    <footer>
+        <p>Human-AI Decision-Making Study</p>
+        <p>Research simulation prototype</p>
+    </footer>
+
+    <script src="advisor.js"></script>
     <script src="scenario.js"></script>
 </body>
 </html>
